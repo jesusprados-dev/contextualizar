@@ -1,8 +1,8 @@
 ---
 name: contextualizar
-description: Repaso de coherencia de la documentación del proyecto al cerrar una versión o un tema, o antes de abrir una conversación nueva. Comprueba que los markdown y la información del proyecto están actualizados, optimizados y sin incongruencias, y deja todo listo para retomar el trabajo en frío.
+description: Repaso de coherencia de la documentación del proyecto al cerrar una versión o un tema, o antes de abrir una conversación nueva. Comprueba que los markdown y la información del proyecto están actualizados, optimizados y sin incongruencias, y deja todo listo para retomar el trabajo en frío. Con «a-fondo archivo.md», relee un documento entero y lo reescribe solo con lo vigente.
 disable-model-invocation: true
-argument-hint: "[versión o tema que se cierra (opcional)]"
+argument-hint: "[versión o tema que se cierra] | a-fondo [archivo.md]"
 ---
 
 # Contextualizar: dejar el proyecto listo para una conversación nueva
@@ -11,7 +11,11 @@ Analiza y confirma que los archivos markdown y la información del proyecto est�
 incongruencias**, y que todo está preparado **como si se fuese a abrir una conversación nueva** que no sabe nada de
 esta.
 
-Tema o versión que se cierra (si lo hay): $ARGUMENTS
+Argumentos: $ARGUMENTS
+
+- **Si empiezan por `a-fondo`** (o el usuario pide un repaso a fondo de un documento): lee `${CLAUDE_SKILL_DIR}/a-fondo.md` y
+  sigue ese archivo en lugar de los puntos 2 a 5. El punto 1 y el idioma valen igual.
+- **Si no**, son el tema o la versión que se cierra (pueden ir vacíos): sigue con lo de abajo y no abras `a-fondo.md`.
 
 **Idioma:** esta skill está escrita en español, pero habla con el usuario en su idioma (el de sus mensajes) y escribe
 en los documentos en el idioma que ya usan. Traduce también la explicación y la tabla del paso 5.
@@ -47,6 +51,8 @@ haya y, al final, propón en una línea crear un `CLAUDE.md` mínimo que sirva d
 - **Incongruencias entre documentos**: estados, versiones, fechas, cifras, nombres, rutas y decisiones que digan cosas
   distintas en sitios distintos. Busca con `grep` los términos de lo que cambió (lo que se cerró, se descartó o se
   renombró) para cazar las menciones viejas que quedaron sueltas.
+- **El código, solo en lo que cambió**: si el proyecto tiene código y en la lista del punto 2 hay reglas o comportamientos, comprueba
+  que el documento dice lo que el código hace. Busca el sitio concreto con `grep`; no audites el resto.
 - **Lo pendiente**: solo en el sitio que el proyecto destina a ello, en orden y con sus dependencias; nada cerrado
   sigue marcado como abierto, ni al revés.
 - **Referencias**: los enlaces a archivos y las citas a secciones (§, títulos) existen y apuntan a lo que dicen.
@@ -55,9 +61,30 @@ haya y, al final, propón en una línea crear un `CLAUDE.md` mínimo que sirva d
 - **Secretos**: ningún documento que vaya a versionarse o subirse lleva claves, tokens, contraseñas ni datos
   personales que no deban salir del equipo. Si los encuentras, quítalos y avisa en el informe.
 
+### Diagnóstico: qué documentos se están inflando
+
+Lo de arriba solo mira lo que cambió, y un documento puede ir empeorando sin que ningún cambio lo delate. Pásale esto
+al proyecto, que **cuenta sin leer** los archivos:
+
+```
+bash "${CLAUDE_SKILL_DIR}/scripts/diagnostico.sh" . <lo histórico o cerrado>
+```
+
+Detrás del punto van las carpetas y archivos que el proyecto no reescribe (histórico, versiones cerradas, `CHANGELOG.md`…), uno a
+uno y entre comillas; si no, tapan a los vivos. Da el tamaño, cuánto ha crecido en 90 días, las marcas de corrección (`↻`, tachados) y las palabras que las delatan. Si no se
+puede ejecutar, cuenta tú lo mismo con lo que haya.
+
+- Es un **aviso, no un veredicto**. Compara los documentos entre sí: el que destaca en marcas tiene reglas corregidas
+  encima de otras. Uno grande y sin marcas puede estar bien, o repetir lo que ya dicen otros.
+- **No los abras ni los reescribas por esto.** Si alguno destaca, dilo en el informe y propón `/contextualizar a-fondo
+  <archivo>`. Si ninguno destaca, no lo comentes.
+
 ## 4. Corregir y optimizar
 
 - Corrige directamente lo que esté mal o desactualizado, sin pedir permiso para cada edición.
+- **Corrige en el sitio.** Si una regla cambia, la nueva **sustituye** a la vieja donde estaba, con su fecha: ni un «rectificado»
+  debajo ni la corrección en otro apartado. Lo que decía antes queda en git o en el histórico del proyecto; sin ninguno
+  de los dos, guárdalo en un documento aparte. Si el porqué del cambio sirve para no repetir el error, una frase.
 - Optimiza sin perder información: quita duplicados (un hecho, un sitio; los demás enlazan), recorta lo que haya
   crecido de más y mueve el detalle cerrado a donde las reglas digan.
 - El `CLAUDE.md` se carga entero en cada conversación: que quede como resumen y punto de entrada. El detalle que no
@@ -124,4 +151,5 @@ informe.
 - Termina con un informe corto:
   1. **Qué se corrigió**, archivo por archivo, en una línea cada uno.
   2. **Qué queda por decidir** (si algo), con la pregunta concreta.
-  3. **Para la conversación nueva**: dónde estamos en una frase, lo siguiente que toca y qué leer primero.
+  3. **Qué documento conviene repasar a fondo** (solo si alguno destaca), en una línea: sus cifras y la orden para hacerlo.
+  4. **Para la conversación nueva**: dónde estamos en una frase, lo siguiente que toca y qué leer primero.

@@ -24,10 +24,23 @@ The first time it runs in a project that has auto-memory, it explains this and l
 
 1. **Reads the project's rules first.** `CLAUDE.md` and whatever it points to, plus `CLAUDE.local.md`, nested `CLAUDE.md` files and `.claude/rules/`. If the project's rules clash with the skill, the project wins.
 2. **Lists what changed:** from the conversation, and from `git status` and `git log` when there is a repo. If the conversation was compacted, it leans more on git and file dates.
-3. **Checks:** that every change is written in the right document with an absolute date; that no two documents disagree on states, versions, dates, figures, names or paths; that pending work sits in one place; that links and section references exist; that the entry point is enough to resume; and that no secrets end up in documents that get committed.
-4. **Fixes and trims** without losing information: one fact, one place. `CLAUDE.md` is loaded in full every time, so it stays a summary and detail moves to linked documents.
+3. **Checks:** that every change is written in the right document with an absolute date; that no two documents disagree on states, versions, dates, figures, names or paths; that pending work sits in one place; that links and section references exist; that the entry point is enough to resume; that no secrets end up in documents that get committed; and, if there is code, that the rules that changed match what the code does.
+   It also **measures every document without reading it** (size, 90-day growth, piled-up corrections) and tells you if one needs a deep review.
+4. **Fixes and trims** without losing information: one fact, one place. When a rule changes, the new one replaces the old one where it was, instead of adding a correction below. `CLAUDE.md` is loaded in full every time, so it stays a summary and detail moves to linked documents.
 5. **Handles auto-memory** as described above.
-6. **Closes:** commits only the documentation files it touched (never `git add -A`), never pushes without your OK, and ends with a short report: what was fixed, what needs your decision, and where to start next time.
+6. **Closes:** commits only the documentation files it touched (never `git add -A`), never pushes without your OK, and ends with a short report: what was fixed, what needs your decision, whether a document needs a deep review, and where to start next time.
+
+## Deep review of one document
+
+The normal run only looks at what changed. A document that has grown by piling things up (a rule here, its correction three sections below, history mixed with what is current) needs something else:
+
+```
+/contextualizar a-fondo docs/design.md
+```
+
+*(`a-fondo` is Spanish for "in depth".)* It works with any markdown file in the project. Claude reads it in full, finds what contradicts what, checks the code to see which version is true, and **stops to show you** the new outline, the contradictions it solved and the questions only you can answer. Once you agree, it keeps the old text, rewrites the document with only what is current, updates the references to it and checks that nothing was lost.
+
+It uses a lot of tokens, so it never runs on its own: the normal run only suggests it. Without a file name, it proposes which document needs it most.
 
 ## Install
 
@@ -46,9 +59,10 @@ In Claude Code:
 ```
 /contextualizar
 /contextualizar v1.2
+/contextualizar a-fondo docs/design.md
 ```
 
-The optional argument names the version or topic you are closing. The skill only runs when you call it: Claude never starts it on its own.
+The optional argument names the version or topic you are closing, or asks for a deep review. The measuring script needs `bash` (on Windows, Git Bash); without it, Claude counts by other means. The skill only runs when you call it: Claude never starts it on its own.
 
 **Language:** the skill is written in Spanish, but Claude talks to you in your language and writes in the documents in the language they already use.
 
