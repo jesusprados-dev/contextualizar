@@ -35,10 +35,10 @@ The first time it runs in a project that has auto-memory, it explains this and l
 The normal run only looks at what changed. A document that has grown by piling things up (a rule here, its correction three sections below, history mixed with what is current) needs something else:
 
 ```
-/contextualizar a-fondo docs/design.md
+/contextualizar deep docs/design.md
 ```
 
-*(`a-fondo` is Spanish for "in depth".)* It works with any markdown file in the project. Claude reads it in full, finds what contradicts what, checks the code to see which version is true, and **stops to show you** the new outline, the contradictions it solved and the questions only you can answer. Once you agree, it keeps the old text, rewrites the document with only what is current, updates the references to it and checks that nothing was lost.
+It works with any markdown file in the project. Claude reads it in full, finds what contradicts what, checks the code to see which version is true, and **stops to show you** the new outline, the contradictions it solved and the questions only you can answer. Once you agree, it keeps the old text, rewrites the document with only what is current, updates the references to it and checks that nothing was lost.
 
 It uses a lot of tokens, so it never runs on its own: the normal run only suggests it. Without a file name, it proposes which document needs it most.
 
@@ -59,7 +59,7 @@ In Claude Code:
 ```
 /contextualizar
 /contextualizar v1.2
-/contextualizar a-fondo docs/design.md
+/contextualizar deep docs/design.md
 ```
 
 The optional argument names the version or topic you are closing, or asks for a deep review. The measuring script needs `bash` (on Windows, Git Bash); without it, Claude counts by other means. The skill only runs when you call it: Claude never starts it on its own.

@@ -2,7 +2,7 @@
 name: contextualizar
 description: Repaso de coherencia de la documentación del proyecto al cerrar una versión o un tema, o antes de abrir una conversación nueva. Comprueba que los markdown y la información del proyecto están actualizados, optimizados y sin incongruencias, y deja todo listo para retomar el trabajo en frío. Con «a-fondo archivo.md», relee un documento entero y lo reescribe solo con lo vigente.
 disable-model-invocation: true
-argument-hint: "[versión o tema que se cierra] | a-fondo [archivo.md]"
+argument-hint: "[versión o tema que se cierra] | a-fondo (o deep) [archivo.md]"
 ---
 
 # Contextualizar: dejar el proyecto listo para una conversación nueva
@@ -13,7 +13,7 @@ esta.
 
 Argumentos: $ARGUMENTS
 
-- **Si empiezan por `a-fondo`** (o el usuario pide un repaso a fondo de un documento): lee `${CLAUDE_SKILL_DIR}/a-fondo.md` y
+- **Si empiezan por `a-fondo` o `deep`**, o piden lo mismo con otras palabras («profundamente», «en profundidad», «in depth»…): lee `${CLAUDE_SKILL_DIR}/a-fondo.md` y
   sigue ese archivo en lugar de los puntos 2 a 5. El punto 1 y el idioma valen igual.
 - **Si no**, son el tema o la versión que se cierra (pueden ir vacíos): sigue con lo de abajo y no abras `a-fondo.md`.
 

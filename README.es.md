@@ -38,7 +38,7 @@ La pasada normal solo mira lo que cambió. Un documento que ha crecido a base de
 /contextualizar a-fondo docs/diseño.md
 ```
 
-Vale para cualquier markdown del proyecto. Claude lo lee entero, busca qué contradice a qué, mira en el código cuál de las versiones es la buena y **se para a enseñarte** el índice nuevo, las contradicciones resueltas y las preguntas que solo puedes contestar tú. Con tu visto bueno, conserva el texto anterior, reescribe el documento solo con lo vigente, actualiza las citas y comprueba que no se ha perdido nada.
+Vale para cualquier markdown del proyecto, y también se puede pedir con `deep`. Claude lo lee entero, busca qué contradice a qué, mira en el código cuál de las versiones es la buena y **se para a enseñarte** el índice nuevo, las contradicciones resueltas y las preguntas que solo puedes contestar tú. Con tu visto bueno, conserva el texto anterior, reescribe el documento solo con lo vigente, actualiza las citas y comprueba que no se ha perdido nada.
 
 Gasta muchos tokens, así que nunca se lanza solo: la pasada normal únicamente lo propone. Sin nombre de archivo, propone el documento que más lo necesita.
 
